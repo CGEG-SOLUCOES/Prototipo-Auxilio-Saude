@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auxílio-Saúde · Conta Anual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sistema institucional, claro e sóbrio — um extrato bancário de servidor público
+   IDEA: a Conta Anual se comporta como um extrato: uma barra do limite do ano repartida em pago, programado, reservado e livre
+   PICTURE: a barra da conta e a régua dos 12 meses (limite x pago x programado) no topo do extrato
+   COLOUR and TYPE: azul-marinho PGE dominante, azul de ação, verde/âmbar/roxo só para status; Manrope títulos + Inter texto
+   LAYOUT: topo com perfil e data simulada, menu lateral, conteúdo em cartões; empilha abaixo de 860px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f5fa,#0a1120);--card:light-dark(#fff,#111a2d);--ink:light-dark(#0f1b33,#e6ecf7);--mut:light-dark(#56637d,#9aa7c0);
+--line:light-dark(#e0e6ef,#233050);--pri:light-dark(#1747c9,#6d97ff);--onpri:light-dark(#fff,#08101f);--pri2:light-dark(#e9f0ff,#18284d);
+--nav:light-dark(#0b2350,#060c18);--free:light-dark(#d9e4f7,#22335c);
+--ok:light-dark(#15803d,#4ade80);--okb:light-dark(#e2f5e8,#11301e);--warn:light-dark(#b45309,#fbbf24);--warnb:light-dark(#fff2d9,#382a0c);
+--bad:light-dark(#b91c1c,#f87171);--badb:light-dark(#fde6e6,#3a1515);--info:light-dark(#2557d6,#8fb0ff);--infob:light-dark(#e5edff,#17264b);
+--imp:light-dark(#6d28d9,#c4b5fd);--impb:light-dark(#efe7ff,#26194a);--teal:light-dark(#0f766e,#5eead4);--tealb:light-dark(#dcf4f1,#0e2f2b);
+--gray:light-dark(#64748b,#94a3b8);--grayb:light-dark(#eef1f5,#1b2436)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;margin:0;line-height:1.15}
+h1{font-size:clamp(24px,3vw,32px);text-wrap:balance}h2{font-size:19px}h3{font-size:16px}
+p{margin:0}.mut{color:var(--mut)}.sm{font-size:13px}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:10px max(2vw,14px);background:var(--nav);color:#fff}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto;font:800 17px Manrope,sans-serif;align-self:center}
+.brand small{display:block;font:500 12px Inter,sans-serif;opacity:.75}
+.top label{font-size:12px;color:#c9d5ee;display:flex;flex-direction:column;gap:3px}
+.top select,.top input{background:#ffffff14;color:#fff;border:1px solid #ffffff38;border-radius:8px;padding:6px 9px;font:inherit;font-size:14px;min-height:40px;color-scheme:dark}
+.top option{color:#0f1b33;background:#fff}
+.top .btn{background:#ffffff14;color:#fff;border-color:#ffffff38}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 64px)}
+nav.side{background:var(--card);border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:4px}
+nav.side button{all:unset;cursor:pointer;padding:11px 12px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut)}
+nav.side button:hover{background:var(--grayb);color:var(--ink)}nav.side button.on{background:var(--pri2);color:var(--pri)}
+nav.side button:focus-visible{outline:3px solid var(--pri)}
+main{padding:clamp(16px,2.5vw,32px);width:100%;max-width:1320px}
+@media(max-width:860px){.shell{grid-template-columns:1fr}nav.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav.side button{flex:none}}
+.hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.hd p{margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card>h2,.card>h3{margin-bottom:12px}
+.stackv{display:grid;gap:16px}
+.g2{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+@media(max-width:1000px){.g2{grid-template-columns:1fr}}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi span{font-size:13px;color:var(--mut)}.kpi b{display:block;font:700 clamp(18px,2vw,22px) Manrope,sans-serif;white-space:nowrap;margin-top:2px}
+.kpi.hl{background:var(--pri2);border-color:transparent}.kpi.hl b{color:var(--pri)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--pri)}.btn.p{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.btn.d{color:var(--bad)}.btn.sm{min-height:34px;padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:is(.btn,input,select,textarea):focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--grayb)}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-ok{background:var(--okb);color:var(--ok)}.t-warn{background:var(--warnb);color:var(--warn)}.t-bad{background:var(--badb);color:var(--bad)}
+.t-info{background:var(--infob);color:var(--info)}.t-imp{background:var(--impb);color:var(--imp)}.t-teal{background:var(--tealb);color:var(--teal)}.t-gray{background:var(--grayb);color:var(--gray)}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+.field>label{font-size:13px;font-weight:600;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;align-items:center}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}input:disabled,select:disabled,textarea:disabled{background:var(--grayb);color:var(--mut)}
+.alert{border-radius:10px;padding:11px 13px;font-size:14px;display:flex;gap:9px;align-items:flex-start}
+.alert.bad{background:var(--badb);color:var(--bad)}.alert.ok{background:var(--okb);color:var(--ok)}.alert.info{background:var(--infob);color:var(--info)}.alert.warn{background:var(--warnb);color:var(--warn)}
+.bar{display:flex;height:26px;border-radius:8px;overflow:hidden;background:var(--free)}
+.bar i{display:block;height:100%;transition:width .5s}
+.legend{display:grid;gap:8px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-top:12px;font-size:13px}
+.legend div{display:flex;gap:8px;align-items:center}.legend s{width:12px;height:12px;border-radius:3px;flex:none;text-decoration:none}
+.legend b{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero{display:grid;gap:18px;grid-template-columns:minmax(0,260px) minmax(0,1fr);align-items:center}
+.hero .big{font:800 clamp(30px,4vw,42px)/1.05 Manrope,sans-serif;white-space:nowrap;color:var(--pri)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:6px}
+@media(max-width:600px){.months{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:14px}}
+.mcol{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--mut)}
+.mcol .box{position:relative;width:100%;height:110px;background:var(--grayb);border-radius:7px;overflow:hidden}
+.mcol .lim{position:absolute;left:0;right:0;border-top:2px dashed var(--mut);opacity:.7}
+.mcol .pg{position:absolute;left:18%;right:18%;bottom:0;background:var(--ok);border-radius:4px 4px 0 0}
+.mcol .pr{position:absolute;left:18%;right:18%;background:repeating-linear-gradient(45deg,var(--info) 0 4px,color-mix(in srgb,var(--info) 45%,transparent) 4px 8px);border-radius:4px 4px 0 0}
+.mcol.now{color:var(--pri);font-weight:700}.mcol.now .box{outline:2px solid var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:12px;padding:3px 8px;border-radius:7px;background:var(--infob);color:var(--info);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip.now{background:var(--pri);color:var(--onpri)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:28px 16px;text-align:center;display:grid;gap:8px;justify-items:center;transition:border-color .2s}
+.drop.over{border-color:var(--pri);background:var(--pri2)}
+.ia{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.ia.f{background:var(--okb);color:var(--ok)}.ia.a{background:var(--warnb);color:var(--warn)}
+.nf{background:#fff;color:#1b2230;border:1px solid #d6dbe4;border-radius:6px;padding:16px;font-size:12.5px;box-shadow:0 6px 20px #0b23501f;color-scheme:light}
+.nf h4{margin:0 0 2px;font:800 14px Manrope,sans-serif}.nf table{font-size:12.5px;margin-top:10px}.nf td,.nf th{border-color:#e3e7ee;color:#1b2230;padding:5px 6px}
+.dl{display:grid;gap:10px 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.dl div span{display:block;font-size:12px;color:var(--mut)}.dl div b{font-weight:600}
+.steps{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.steps{grid-template-columns:1fr}}
+.step{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);display:grid;gap:10px;align-content:start}
+.step .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--grayb);font-weight:700;font-size:13px;margin-right:8px}
+.step.done .num{background:var(--ok);color:#fff}.step.cur{border-color:var(--pri)}.step.cur .num{background:var(--pri);color:var(--onpri)}
+.radio{display:grid;gap:6px}.radio label{display:flex;gap:9px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-weight:500}
+.radio input{width:18px;height:18px;min-height:0;accent-color:var(--pri)}.radio label:has(input:checked){border-color:var(--pri);background:var(--pri2)}
+.tl{display:grid;gap:8px;font-size:13px}.tl div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px}
+.chk td:first-child{width:28px;font-weight:800}.chk .y{color:var(--ok)}.chk .x{color:var(--bad)}
+.modal-bg{position:fixed;inset:0;background:#06102499;display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:var(--card);border-radius:14px;padding:20px;max-width:820px;width:100%;max-height:90vh;overflow:auto;display:grid;gap:14px}
+.modal .mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;z-index:60;font-weight:600;font-size:14px;max-width:92vw}
+.spin{width:28px;height:28px;border:3px solid var(--pri2);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1f5bff"/><path d="M14 8h6v6h6v6h-6v6h-6v-6H8v-6h6z" fill="#fff"/></svg><div>PGE/SP · Auxílio-Saúde<small>Protótipo · Conta Anual 2027</small></div></div>
+  <label>Acessando como<select id="who" aria-label="Perfil de acesso"></select></label>
+  <label>Data simulada<input type="date" id="hoje" min="2027-01-01" max="2029-12-31"></label>
+  <button class="btn" data-act="mes">+1 mês</button>
+  <button class="btn" data-act="reset">Restaurar exemplo</button>
+</header>
+<div class="shell"><nav class="side" id="side" aria-label="Menu"></nav><main id="view"></main></div>
+<div id="mroot"></div>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#view');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=v=>Math.round((+v||0)*100)/100;
+const brl=v=>(v<-0.004?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MESF=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const ym=(a,m)=>a*12+m-1,yA=k=>Math.floor(k/12),yM=k=>k%12+1;
+const kLab=k=>MES[yM(k)-1]+'/'+yA(k),kFull=k=>MESF[yM(k)-1]+' de '+yA(k);
+const dK=d=>ym(+d.slice(0,4),+d.slice(5,7)),kDate=k=>`${yA(k)}-${pad(yM(k))}-01`;
+const dBR=d=>d?`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`:'—';
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const sum=(a,f=x=>x)=>r2(a.reduce((s,x)=>s+f(x),0));
+const INICIO=2027,KEY='pge-auxsaude-proto-v1';
+const ENQ={base:{n:'Padrão',v:1000},idoso:{n:'60 anos ou mais',v:1300},grave:{n:'Doença grave / PCD',v:1500},gest:{n:'Gestante / licença',v:1200}};
+const TIPOS=['Consulta','Exames','Tratamentos','Medicamentos','Plano de saúde','Serviços hospitalares','Odontológico'];
+const ST={aguardando:['Aguardando análise','warn'],retificacao:['Em retificação','info'],deferido:['Deferido','ok'],parcial:['Deferido parcial','teal'],indeferido:['Indeferido','bad'],cancelado:['Cancelado','gray'],divergencia:['Divergência de saldo','bad']};
+const COMP=['deferido','parcial'],RES=['aguardando','retificacao'],ORIG=['IAMSPE','AMAFRESP','APESP'];
+const NAV={benef:[['extrato','Minha Conta Anual'],['novo','Novo pedido'],['meus','Meus pedidos']],
+ analista:[['pedidos','Analisar pedidos'],['contas','Contas anuais'],['sim','Cenários do documento'],['audit','Auditoria']],
+ master:[['pedidos','Analisar pedidos'],['contas','Contas anuais'],['proc','Processamento mensal'],['imp','Importações'],['novo','Registrar pedido'],['sim','Cenários do documento'],['audit','Auditoria']]};
+let S,D=null,CEN=null;
+
+/* ---------- estado ---------- */
+const blank=h=>({hoje:h,seq:1,benefs:[],pedidos:[],pags:[],procs:{},log:[],imps:[],user:'master',view:'extrato',sel:null,ex:null,f:{q:'',st:'',or:'',ex:''}});
+const nid=p=>p+(S.seq++);
+const B=i=>S.benefs.find(b=>b.id===i);
+const P=i=>S.pedidos.find(p=>p.id===i);
+const role=()=>S.user==='analista'||S.user==='master'?S.user:'benef';
+const hojeK=()=>dK(S.hoje);
+const who=()=>S.user==='master'?'Admin master':S.user==='analista'?'Admin analista':(B(S.user)?.nome||'');
+const log=(a,d)=>S.log.unshift({dt:S.hoje,user:who(),a,d});
+const hist=(p,t)=>p.hist.push({dt:S.hoje,user:who(),t});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const t=localStorage.getItem(KEY);if(t){S=JSON.parse(t);return !!S.benefs}}catch(e){}return false}
+
+/* ---------- motor da Conta Anual ---------- */
+const enqAt=(b,k)=>{let t=b.enq[0].t;for(const e of b.enq)if(e.desde<=k)t=e.t;return t};
+const limM=(b,k)=>ENQ[enqAt(b,k)].v;
+function acum(b,ex,k){let s=0;const last=Math.min(k,ym(ex,12));for(let m=ym(ex,1);m<=last;m++)s+=limM(b,m);return s}
+const pagsP=(p,st)=>sum(S.pags.filter(x=>x.pedidoId===p.id&&st.includes(x.status)),x=>x.valor);
+const pendP=p=>r2(p.deferido-pagsP(p,['pago','incluido']));
+function conta(b,ex){
+ const ps=S.pedidos.filter(p=>p.benefId===b.id&&p.ex===ex),lim=acum(b,ex,ym(ex,12));
+ const comp=sum(ps.filter(p=>COMP.includes(p.status)),p=>p.deferido),res=sum(ps.filter(p=>RES.includes(p.status)),p=>p.valor);
+ const pg=S.pags.filter(x=>x.benefId===b.id&&x.ex===ex);
+ const pago=sum(pg.filter(x=>x.status==='pago'),x=>x.valor),emPag=sum(pg.filter(x=>x.status==='incluido'),x=>x.valor);
+ return {lim,comp,res,pago,emPag,saldo:r2(lim-comp-res),pend:r2(comp-pago-emPag),ps};
+}
+const dispPag=(b,ex,k)=>{const c=conta(b,ex);return Math.max(0,r2(acum(b,ex,k)-c.pago-c.emPag))};
+const fila=(b,ex)=>S.pedidos.filter(p=>p.benefId===b.id&&p.ex===ex&&COMP.includes(p.status)&&pendP(p)>0.004).sort((a,c)=>a.comp-c.comp||String(a.dec).localeCompare(String(c.dec))||a.n-c.n);
+const pagK=()=>{let k=hojeK();while(S.procs[k]&&S.procs[k].status!=='aberto')k++;return k};
+function lote(k){
+ const pr=S.procs[k];
+ if(pr&&pr.status!=='aberto')return S.pags.filter(x=>x.comp===k);
+ const out=[];
+ for(const b of S.benefs)for(let ex=INICIO;ex<=yA(k);ex++){
+  let av=dispPag(b,ex,k);if(av<=0.004)continue;
+  for(const p of fila(b,ex)){if(av<=0.004)break;const v=r2(Math.min(av,pendP(p)));out.push({benefId:b.id,pedidoId:p.id,ex,valor:v,comp:k,status:'previsto'});av=r2(av-v)}
+ }
+ return out;
+}
+function projecao(b,ex){
+ let k=pagK(),g=0;const c=conta(b,ex),res={};let usado=r2(c.pago+c.emPag);
+ const q=fila(b,ex).map(p=>({p,rest:pendP(p)}));
+ while(q.some(x=>x.rest>0.004)&&g++<48){
+  let av=r2(acum(b,ex,k)-usado);
+  for(const x of q){if(av<=0.004)break;if(x.rest<=0.004)continue;const v=r2(Math.min(av,x.rest));(res[x.p.id]??=[]).push({k,v});x.rest=r2(x.rest-v);av=r2(av-v);usado=r2(usado+v)}
+  k++;
+ }
+ return res;
+}
+function simular(b,ex,valor){
+ if(!(valor>0))return [];
+ const f={id:'__sim',n:1e12,benefId:b.id,ex,comp:hojeK(),status:'deferido',deferido:r2(valor),valor,dec:'9999'};
+ S.pedidos.push(f);const r=projecao(b,ex).__sim||[];S.pedidos.pop();return r;
+}
+const prazo=ex=>addDays(ex+'-12-31',60);
+function validar(b,data,valor,ign){
+ if(!data)return {err:'Informe a data da despesa.'};
+ if(data>S.hoje)return {err:'Não é possível solicitar reembolso de despesa futura.'};
+ const ex=+data.slice(0,4);
+ if(ex<INICIO)return {err:`Despesas anteriores a ${INICIO} seguem a sistemática mensal anterior (regra de transição pendente de definição).`};
+ if(ex<+S.hoje.slice(0,4)&&S.hoje>prazo(ex))return {err:`Prazo encerrado: despesas de ${ex} podiam ser apresentadas até ${dBR(prazo(ex))}.`};
+ let saldo=conta(b,ex).saldo;const ip=ign&&P(ign);if(ip&&RES.includes(ip.status))saldo=r2(saldo+ip.valor);
+ const o={ex,saldo};
+ if(saldo<=0.004)return {...o,err:`Saldo anual de ${ex} esgotado. Novas solicitações para este exercício não podem ser registradas.`};
+ if(!(valor>0))return {...o,err:'Informe o valor da despesa.'};
+ if(valor>saldo+0.004)return {...o,err:`O valor solicitado ultrapassa o saldo da Conta Anual ${ex}. Valor máximo disponível: ${brl(saldo)}.`};
+ return o;
+}
+
+/* ---------- ações ---------- */
+function criar(o){
+ const b=B(o.benefId),v=validar(b,o.data,o.valor);if(v.err)return v;
+ const p={id:nid('P'),n:S.seq,benefId:b.id,ex:v.ex,comp:dK(o.data),data:o.data,env:S.hoje,valor:r2(o.valor),deferido:0,status:'aguardando',origem:'Solicitação',
+  tipo:o.tipo||'Consulta',pac:o.pac||'Titular',prest:o.prest||'',cnpj:o.cnpj||'',obs:o.obs||'',doc:o.doc||{sample:true},alt:o.alt||[],porAdmin:!!o.porAdmin,hist:[]};
+ hist(p,`Solicitação registrada${p.porAdmin?' pela administração':''} · ${brl(p.valor)} reservado na Conta ${p.ex}`);
+ S.pedidos.push(p);log('Nova solicitação',`${p.id} · ${b.nome} · ${brl(p.valor)} · Conta ${p.ex}`);return {p};
+}
+function decidir(p,res,valor,obs){
+ const b=B(p.benefId);
+ if(res==='indeferido'){p.status='indeferido';p.deferido=0}
+ else if(res==='retificacao'){if(!obs)return 'Informe o motivo da retificação.';p.status='retificacao';p.motivo=obs}
+ else{
+  valor=r2(valor);if(!(valor>0))return 'Informe o valor deferido.';
+  if(p.status==='divergencia'){const s=conta(b,p.ex).saldo;if(valor>s+0.004)return `Valor acima do saldo disponível (${brl(s)}).`;if(valor>p.valor+0.004)return 'O valor não pode superar o importado.'}
+  else if(valor>p.valor+0.004)return 'O valor deferido não pode superar o solicitado.';
+  p.deferido=valor;p.status=valor<p.valor-0.004?'parcial':'deferido';
+ }
+ p.dec=S.hoje;p.decObs=obs||'';
+ hist(p,{indeferido:'Indeferido',retificacao:'Enviado para retificação',deferido:'Deferido',parcial:'Deferido parcialmente'}[p.status]+(COMP.includes(p.status)?` · ${brl(p.deferido)} comprometido`:'')+(obs?` — ${obs}`:''));
+ log('Análise',`${p.id} · ${b.nome} · ${ST[p.status][0]}`);return '';
+}
+function cancelar(p){if(p.status!=='aguardando')return;p.status='cancelado';hist(p,'Cancelado pelo beneficiário · reserva liberada');log('Cancelamento',`${p.id} · ${B(p.benefId).nome}`)}
+function retificar(p,valor,data){const v=validar(B(p.benefId),data,valor,p.id);if(v.err)return v.err;p.valor=r2(valor);p.data=data;p.comp=dK(data);p.ex=v.ex;p.status='aguardando';p.env=S.hoje;hist(p,`Retificado pelo beneficiário · novo valor ${brl(p.valor)}`);log('Retificação',`${p.id} · ${B(p.benefId).nome}`);return ''}
+const proc=k=>S.procs[k]??={status:'aberto',hist:[],rel:[]};
+function encerrar(k){
+ const pr=proc(k);if(pr.status!=='aberto')return;const it=lote(k);
+ for(const x of it){S.pags.push({id:nid('G'),pedidoId:x.pedidoId,benefId:x.benefId,ex:x.ex,valor:x.valor,comp:k,status:'incluido'});hist(P(x.pedidoId),`Incluído no pagamento de ${kLab(k)} · ${brl(x.valor)}`)}
+ pr.status='encerrado';pr.enc={dt:S.hoje,user:who()};
+ pr.hist.push({dt:S.hoje,user:who(),a:'Encerramento',d:`${it.length} lançamentos · ${brl(sum(it,x=>x.valor))}`});log('Encerramento do processamento',kLab(k));
+}
+function reabrir(k,j){const pr=S.procs[k];if(!pr||pr.status!=='encerrado')return;S.pags=S.pags.filter(x=>!(x.comp===k&&x.status!=='pago'));pr.status='aberto';pr.hist.push({dt:S.hoje,user:who(),a:'Reabertura',d:j});log('Reabertura do processamento',`${kLab(k)} — ${j}`)}
+function emitir(k,t){const pr=proc(k);pr.rel.push({dt:S.hoje,user:who(),t});pr.hist.push({dt:S.hoje,user:who(),a:'Emissão de relatório',d:t})}
+function naoEf(gid,m){const g=S.pags.find(x=>x.id===gid);if(!g)return;g.status='nao_efetivado';g.motivo=m;hist(P(g.pedidoId),`Pagamento de ${kLab(g.comp)} não efetivado (${m}) · volta para o próximo pagamento`);proc(g.comp).hist.push({dt:S.hoje,user:who(),a:'Não efetivado',d:`${B(g.benefId).nome} · ${brl(g.valor)} — ${m}`})}
+function pagar(k,d){const pr=proc(k);if(pr.status!=='encerrado')return;for(const g of S.pags.filter(x=>x.comp===k&&x.status==='incluido')){g.status='pago';g.dataPag=d;hist(P(g.pedidoId),`Pago em ${dBR(d)} · ${brl(g.valor)} (pagamento ${kLab(k)})`)}pr.status='pago';pr.pag={dt:d,user:who()};pr.hist.push({dt:S.hoje,user:who(),a:'Pagamento registrado',d:`Data efetiva ${dBR(d)}`});log('Pagamento registrado',`${kLab(k)} · ${dBR(d)}`)}
+const AMOSTRA={IAMSPE:[['b1',500],['b2',620.4],['b4',480]],AMAFRESP:[['b2',310],['b5',845.9],['t1',800]],APESP:[['b1',270],['b3',390]]};
+const rowsFor=o=>AMOSTRA[o].filter(([i])=>B(i)).map(([i,v])=>({cpf:B(i).cpf,valor:v,lid:'L-'+i}));
+function importar(o,k,rows){
+ const r={ok:0,dup:0,div:0,nf:0},fechado=(S.procs[hojeK()]?.status||'aberto')!=='aberto';
+ for(const row of rows){
+  const key=`${o}|${row.cpf}|${k}|${row.lid}`;
+  if(S.pedidos.some(p=>p.chave===key)){r.dup++;continue}
+  const b=S.benefs.find(x=>x.cpf===row.cpf);if(!b||yA(k)<INICIO||!(row.valor>0)){r.nf++;continue}
+  const ex=yA(k),s=conta(b,ex).saldo,v=r2(row.valor);
+  const p={id:nid('I'),n:S.seq,benefId:b.id,ex,comp:k,data:kDate(k),env:S.hoje,valor:v,deferido:0,status:'deferido',origem:o,tipo:'Plano de saúde',pac:'Titular',chave:key,dec:S.hoje,alt:[],hist:[]};
+  if(v<=s+0.004){p.deferido=v;r.ok++;hist(p,`Importado da planilha ${o} (competência ${kLab(k)}) · ${brl(v)} comprometido`)}
+  else{p.status='divergencia';r.div++;hist(p,`Importado com divergência: ${brl(v)} acima do saldo de ${brl(s)} · requer análise`)}
+  S.pedidos.push(p);
+ }
+ S.imps.unshift({dt:S.hoje,o,k,...r,user:who(),dest:fechado?kLab(pagK()):kLab(hojeK())});
+ log('Importação de planilha',`${o} · ${kLab(k)} · ${r.ok} importados, ${r.dup} duplicados, ${r.div} divergências, ${r.nf} não identificados`);return r;
+}
+function setEnq(b,t,k){b.enq=b.enq.filter(e=>e.desde<k);b.enq.push({desde:k,t});b.enq.sort((a,c)=>a.desde-c.desde);log('Enquadramento',`${b.nome} · ${ENQ[t].n} a partir de ${kLab(k)}`)}
+
+/* ---------- dados de exemplo ---------- */
+function seed(){
+ S=blank('2027-01-20');
+ const E=t=>[{desde:ym(2027,1),t}];
+ S.benefs=[
+  {id:'b1',nome:'Maria Silva',cpf:'123.456.789-09',perfil:'Procuradora',insc:'2022-08-24',deps:[{nome:'Lucas Silva',par:'Filho',nasc:'2015-06-14'},{nome:'Ricardo Silva',par:'Cônjuge',nasc:'1983-03-10'}],enq:E('base')},
+  {id:'b2',nome:'Carlos Andrade',cpf:'234.567.890-10',perfil:'Aposentado',insc:'2019-03-11',deps:[{nome:'Helena Andrade',par:'Cônjuge',nasc:'1958-01-20'}],enq:E('idoso')},
+  {id:'b3',nome:'Fernanda Lima',cpf:'345.678.901-21',perfil:'Servidora',insc:'2023-02-01',deps:[],enq:[{desde:ym(2027,1),t:'gest'},{desde:ym(2027,5),t:'base'}]},
+  {id:'b4',nome:'Roberto Nunes',cpf:'456.789.012-32',perfil:'Servidor',insc:'2016-07-05',deps:[{nome:'Clara Nunes',par:'Filha',nasc:'2009-12-01'}],enq:E('grave')},
+  {id:'b5',nome:'Paula Ramos',cpf:'567.890.123-43',perfil:'Procuradora',insc:'2021-10-13',deps:[],enq:E('base')}];
+ const R=(b,d,v,t,pr)=>{S.user=b;const x=criar({benefId:b,data:d,valor:v,tipo:t,prest:pr,cnpj:'12.345.678/0001-90'}).p;S.user='master';return x};
+ decidir(R('b1','2027-01-12',450,'Consulta','Hospital São Lucas Serviços Médicos'),'deferido',450,'Documentação regular.');
+ decidir(R('b2','2027-01-08',1185.86,'Plano de saúde','Operadora Saúde Total S.A.'),'deferido',1185.86,'');
+ decidir(R('b4','2027-01-15',3200,'Tratamentos','Instituto Oncológico Paulista'),'deferido',3200,'Tratamento contínuo.');
+ decidir(R('b3','2027-01-10',380,'Exames','Laboratório Diagnósticos SP'),'deferido',380,'');
+ encerrar(ym(2027,1));emitir(ym(2027,1),'Sintético e analítico');pagar(ym(2027,1),'2027-01-30');
+ S.hoje='2027-02-18';
+ importar('IAMSPE',ym(2027,1),rowsFor('IAMSPE'));
+ decidir(R('b1','2027-02-03',129.9,'Medicamentos','Drogaria Central'),'deferido',129.9,'');
+ decidir(R('b5','2027-02-09',600,'Consulta','Clínica Dermatológica Jardins'),'deferido',450,'Deferido conforme documentação apresentada.');
+ encerrar(ym(2027,2));emitir(ym(2027,2),'Sintético e analítico');pagar(ym(2027,2),'2027-02-26');
+ S.hoje='2027-03-10';
+ R('b1','2027-03-04',1500,'Consulta','Consultório Nutrição & Saúde');
+ R('b2','2027-03-02',300,'Consulta','Clínica Vida Plena Ltda.');
+ R('b5','2027-03-01',5184.6,'Plano de saúde','Operadora Saúde Total S.A.');
+ decidir(R('b3','2027-03-05',800,'Exames','Laboratório Diagnósticos SP'),'retificacao',0,'Nota fiscal ilegível. Reenvie o documento.');
+ R('b4','2027-02-26',9000,'Tratamentos','Instituto Oncológico Paulista');
+ S.user='b1';S.view='extrato';CEN=null;
+}
+
+/* ---------- componentes ---------- */
+const tag=(t,c)=>`<span class="tag t-${c}">${esc(t)}</span>`;
+const stTag=p=>tag(ST[p.status][0],ST[p.status][1]);
+const origTag=p=>p.origem!=='Solicitação'?tag('Importado · '+p.origem,'imp'):p.porAdmin?tag('Registrado pela PGE','info'):(p.alt?.length?tag('Alterado pelo requerente','warn'):tag('IA confirmada','ok'));
+function pagTag(p){
+ if(!COMP.includes(p.status))return '—';
+ const pg=pagsP(p,['pago']),inc=pagsP(p,['incluido']),pend=pendP(p);
+ if(pend<=0.004&&inc<=0.004)return tag('Pago','ok');
+ if(pend<=0.004)return tag(pg>0?'Pago parcial · restante em pagamento':'Em pagamento','teal');
+ return tag(pg+inc>0?'Parcial · restante programado':'Programado','info');
+}
+const fmtSched=s=>s.map(x=>`<span class="chip ${x.k===pagK()?'now':''}">${kLab(x.k)} · ${brl(x.v)}</span>`).join('');
+function nota(o){
+ const b=B(o.benefId);
+ return `<div class="nf"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h4>${esc((o.prest||'Prestador de serviços').toUpperCase())}</h4>CNPJ ${esc(o.cnpj||'12.345.678/0001-90')}<br>Av. Paulista, 1000 · São Paulo/SP</div><div style="text-align:right"><b>NOTA FISCAL DE SERVIÇOS</b><br>Nº 00${1000+(o.n||7)%9000}<br>Emissão: ${dBR(o.data)}</div></div>
+ <div style="margin-top:10px">Paciente: <b>${esc(o.pac==='Titular'||!o.pac?b?.nome:o.pac)}</b></div>
+ <table><thead><tr><th>Descrição do serviço</th><th class="n">Valor (R$)</th></tr></thead><tbody><tr><td>${esc(o.tipo||'Consulta')}</td><td class="n">${(+o.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr><tr><td><b>Total</b></td><td class="n"><b>${(+o.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</b></td></tr></tbody></table></div>`;
+}
+function tabelaPedidos(ps,cols){
+ if(!ps.length)return `<div class="empty">Nenhum registro.</div>`;
+ const C={ben:['Beneficiário',p=>`<b>${esc(B(p.benefId).nome)}</b><div class="sm mut">${esc(B(p.benefId).perfil)}</div>`],
+  env:['Enviado em',p=>dBR(p.env)],comp:['Competência',p=>kLab(p.comp)],tipo:['Tipo de auxílio',p=>esc(p.tipo)],ex:['Conta',p=>p.ex],
+  sol:['Solicitado',p=>brl(p.valor),1],def:['Deferido',p=>COMP.includes(p.status)?brl(p.deferido):'—',1],st:['Status',stTag],pg:['Pagamento',pagTag],or:['Origem',origTag],
+  saldo:['Saldo após',p=>brl(p._saldo),1],
+  ac:['',p=>role()==='benef'?`<button class="btn sm" data-act="det" data-id="${p.id}">Detalhes</button>`:`<button class="btn sm ${['aguardando','divergencia'].includes(p.status)?'p':''}" data-act="analisar" data-id="${p.id}">${['aguardando','divergencia'].includes(p.status)?'Analisar':'Ver'}</button>`]};
+ return `<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th class="${C[c][2]?'n':''}">${C[c][0]}</th>`).join('')}</tr></thead><tbody>${ps.map(p=>`<tr class="click" data-act="${role()==='benef'?'det':'analisar'}" data-id="${p.id}">${cols.map(c=>`<td class="${C[c][2]?'n':''}">${C[c][1](p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function modal(html){const r=$('#mroot');r.innerHTML=`<div class="modal-bg" data-act="mclose"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;r.querySelector('input,select,textarea,button')?.focus()}
+const mclose=()=>$('#mroot').innerHTML='';
+let tt;function toast(t){clearTimeout(tt);let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.append(e)}e.textContent=t;tt=setTimeout(()=>e.remove(),3200)}
+const anos=()=>{const a=[];for(let e=INICIO;e<=yA(hojeK());e++)a.push(e);return a};
+
+/* ---------- telas ---------- */
+function vExtrato(){
+ const adm=role()!=='benef',b=B(adm?S.sel:S.user)||S.benefs[0];
+ const ex=anos().includes(+S.ex)?+S.ex:anos().at(-1),c=conta(b,ex),kp=pagK(),dp=dispPag(b,ex,kp),pj=projecao(b,ex),all=Object.values(pj).flat();
+ const L=c.lim||1,w=v=>Math.max(0,v/L*100).toFixed(2)+'%';
+ const seg=[['Pago',c.pago,'var(--ok)'],['Em pagamento',c.emPag,'var(--teal)'],['Deferido e programado',c.pend,'var(--info)'],['Reservado em análise',c.res,'var(--warn)'],['Saldo disponível',Math.max(0,c.saldo),'var(--free)']];
+ const ms=[];let mx=1;
+ for(let m=1;m<=12;m++){const k=ym(ex,m),l=limM(b,k),pg=sum(S.pags.filter(x=>x.benefId===b.id&&x.ex===ex&&x.comp===k&&x.status!=='nao_efetivado'),x=>x.valor),pr=sum(all.filter(x=>x.k===k),x=>x.v);ms.push({k,l,pg,pr});mx=Math.max(mx,l,pg+pr)}mx*=1.15;
+ const apos=sum(S.pags.filter(x=>x.benefId===b.id&&x.ex===ex&&x.comp>ym(ex,12)&&x.status!=='nao_efetivado'),x=>x.valor)+sum(all.filter(x=>x.k>ym(ex,12)),x=>x.v);
+ let run=c.lim;const mov=[...c.ps].sort((a,z)=>a.env.localeCompare(z.env)||a.n-z.n).map(p=>{if(COMP.includes(p.status))run=r2(run-p.deferido);else if(RES.includes(p.status))run=r2(run-p.valor);p._saldo=run;return p}).reverse();
+ const enqs=[...new Set(ms.map(m=>enqAt(b,m.k)))].map(t=>ENQ[t].n).join(' → ');
+ const enc=ex<yA(hojeK());
+ return `<div class="hd"><div><h1>Conta Anual ${ex}</h1><p class="mut">${esc(b.nome)} · ${esc(b.perfil)} · enquadramento: ${esc(enqs)}</p></div>
+ <div class="row">${adm?`<button class="btn" data-act="nav" data-v="contas">← Contas</button>${role()==='master'?`<button class="btn" data-act="enq" data-id="${b.id}">Alterar enquadramento</button>`:''}`:`<button class="btn p" data-act="nav" data-v="novo">Novo pedido</button>`}
+ <label class="sm mut" style="display:flex;gap:6px;align-items:center">Exercício <select data-act="setex" style="width:auto">${anos().map(a=>`<option ${a===ex?'selected':''}>${a}</option>`).join('')}</select></label></div></div>
+ ${enc?`<div class="alert ${S.hoje>prazo(ex)?'warn':'info'}" style="margin-bottom:14px">Exercício ${ex} encerrado. ${S.hoje>prazo(ex)?`O prazo para novas solicitações terminou em ${dBR(prazo(ex))}.`:`Solicitações de despesas de ${ex} ainda podem ser apresentadas até ${dBR(prazo(ex))}, usando o saldo remanescente desta conta.`} O saldo não passa para ${ex+1}.</div>`:''}
+ ${c.saldo<-0.004?`<div class="alert bad" style="margin-bottom:14px">Saldo negativo de ${brl(c.saldo)} após mudança de enquadramento. Tratamento pendente de definição normativa.</div>`:''}
+ <div class="stackv">
+ <section class="card"><div class="hero"><div><p class="mut sm">Saldo anual disponível para novos pedidos</p><div class="big">${brl(c.saldo)}</div><p class="sm mut" style="margin-top:6px">de ${brl(c.lim)} de limite anual</p></div>
+ <div><div class="bar" role="img" aria-label="Composição do limite anual">${seg.map(s=>`<i style="width:${w(s[1])};background:${s[2]}" title="${s[0]}: ${brl(s[1])}"></i>`).join('')}</div>
+ <div class="legend">${seg.map(s=>`<div><s style="background:${s[2]}"></s>${s[0]}<b>${brl(s[1])}</b></div>`).join('')}</div></div></div></section>
+ <div class="kpis"><div class="kpi hl"><span>Disponível para pagamento em ${kLab(kp)}</span><b>${brl(dp)}</b></div><div class="kpi"><span>Comprometido no exercício</span><b>${brl(c.comp)}</b></div><div class="kpi"><span>Total pago no exercício</span><b>${brl(c.pago)}</b></div><div class="kpi"><span>Pendente de reembolso</span><b>${brl(c.pend+c.emPag)}</b></div></div>
+ <section class="card"><div class="hd" style="margin-bottom:6px"><h2>Mês a mês</h2><div class="row sm mut"><span class="row" style="gap:5px"><s style="width:12px;height:12px;background:var(--ok);border-radius:3px"></s>pago</span><span class="row" style="gap:5px"><s style="width:12px;height:12px;background:var(--info);border-radius:3px"></s>programado</span><span>tracejado = limite do mês</span></div></div>
+ <div class="months">${ms.map(m=>`<div class="mcol ${m.k===hojeK()?'now':''}" title="${kFull(m.k)} · limite ${brl(m.l)} · pago ${brl(m.pg)} · programado ${brl(m.pr)}"><div class="box"><div class="lim" style="bottom:${(m.l/mx*100).toFixed(1)}%"></div><div class="pg" style="height:${(m.pg/mx*100).toFixed(1)}%"></div><div class="pr" style="bottom:${(m.pg/mx*100).toFixed(1)}%;height:${(m.pr/mx*100).toFixed(1)}%"></div></div>${MES[yM(m.k)-1]}</div>`).join('')}</div>
+ ${apos>0?`<p class="sm mut" style="margin-top:10px">Pagamentos desta conta após o exercício: <b>${brl(apos)}</b> (não consomem a conta de ${ex+1}).</p>`:''}</section>
+ <section class="card"><h2>Pagamentos programados</h2>${Object.keys(pj).length?`<div class="stackv" style="gap:12px">${Object.entries(pj).map(([i,s])=>{const p=P(i);return `<div><div class="row" style="justify-content:space-between"><span><b>${esc(p.tipo)}</b> <span class="mut sm">· ${p.id} · competência ${kLab(p.comp)} · deferido ${brl(p.deferido)}</span></span><b class="n">${brl(sum(s,x=>x.v))}</b></div><div class="chips" style="margin-top:6px">${fmtSched(s)}</div></div>`}).join('')}</div><p class="sm mut" style="margin-top:12px">Programação automática pela disponibilidade de cada mês, sem novo pedido. Destaque = próximo pagamento (${kLab(kp)}).</p>`:`<div class="empty">Nenhum valor pendente de reembolso.</div>`}</section>
+ <section class="card"><h2>Movimentações da Conta Anual</h2>${tabelaPedidos(mov,['env','comp','tipo','or','sol','def','st','pg','saldo'])}</section></div>`;
+}
+function vNovo(){
+ if(!D)D={benefId:role()==='benef'?S.user:S.benefs[0].id,doc:null,lendo:false,f:{pac:'Titular',tipo:'',data:'',valor:'',prest:'',cnpj:'',obs:''},ia:{}};
+ const b=B(D.benefId),has=!!D.doc&&!D.lendo,dis=has?'':'disabled';
+ const F=(k,l,inp)=>`<div class="field ${k==='obs'?'full':''}"><label for="f-${k}">${l}<span id="bd-${k}">${badge(k)}</span></label>${inp}</div>`;
+ return `<div class="hd"><div><h1>${role()==='benef'?'Novo pedido de reembolso':'Registrar pedido em nome do beneficiário'}</h1><p class="mut">Comece pelo documento: a IA lê a nota e preenche os campos, que continuam editáveis.</p></div></div>
+ <div class="g2"><div class="stackv">
+ ${role()!=='benef'?`<div class="card"><div class="field"><label for="f-ben">Beneficiário</label><select id="f-ben" data-act="dben">${S.benefs.map(x=>`<option value="${x.id}" ${x.id===D.benefId?'selected':''}>${esc(x.nome)} · ${esc(x.cpf)}</option>`).join('')}</select></div></div>`:''}
+ <section class="card"><h2>1. Documento da despesa</h2>
+ ${!D.doc?`<div class="drop" id="drop"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--pri)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg><b>Arraste a nota fiscal ou recibo aqui</b><span class="sm mut">PDF, JPG ou PNG · até 10 MB</span><div class="row" style="justify-content:center"><label class="btn p" for="file">Selecionar arquivo</label><button class="btn" data-act="sample">Usar documento de exemplo</button></div><input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png" hidden></div>`
+ :`<div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div>${D.doc.sample?nota({...D.f,benefId:D.benefId,valor:D.f.valor||450,data:D.f.data||S.hoje,n:3}):D.doc.url&&D.doc.type.startsWith('image/')?`<img src="${D.doc.url}" alt="Documento enviado" style="width:100%;border-radius:8px;border:1px solid var(--line)">`:`<div class="alert info">📄 ${esc(D.doc.name)}<br>Pré-visualização de PDF indisponível no protótipo.</div>`}</div>
+ <div class="stackv" style="gap:10px">${D.lendo?`<div class="row"><div class="spin"></div><div><b>Lendo o documento…</b><p class="sm mut">Identificando prestador, data, valor e paciente.</p></div></div>`:`<div class="alert ok">Leitura automática concluída. Confira os campos abaixo.</div><p class="sm mut">${esc(D.doc.name)}</p><p class="sm mut">No protótipo, a leitura da IA é simulada.</p>`}<button class="btn sm" data-act="rmdoc">Trocar documento</button></div></div>`}</section>
+ <section class="card"><h2>2. Dados da despesa</h2><div class="fields">
+ ${F('pac','Paciente',`<select id="f-pac" data-f="pac" ${dis}><option value="Titular">${esc(b.nome)} (titular)</option>${b.deps.map(d=>`<option ${D.f.pac===d.nome?'selected':''}>${esc(d.nome)}</option>`).join('')}</select>`)}
+ ${F('tipo','Tipo de auxílio',`<select id="f-tipo" data-f="tipo" ${dis}><option value="">Selecione</option>${TIPOS.map(t=>`<option ${D.f.tipo===t?'selected':''}>${t}</option>`).join('')}</select>`)}
+ ${F('data','Data da despesa',`<input type="date" id="f-data" data-f="data" value="${esc(D.f.data)}" max="${S.hoje}" ${dis}>`)}
+ ${F('valor','Valor total (R$)',`<input type="number" id="f-valor" data-f="valor" step="0.01" min="0" inputmode="decimal" value="${esc(D.f.valor)}" ${dis}>`)}
+ ${F('prest','Prestador de serviço',`<input id="f-prest" data-f="prest" value="${esc(D.f.prest)}" ${dis}>`)}
+ ${F('cnpj','CNPJ / CPF do prestador',`<input id="f-cnpj" data-f="cnpj" value="${esc(D.f.cnpj)}" ${dis}>`)}
+ ${F('obs','Observações (opcional)',`<textarea id="f-obs" data-f="obs" maxlength="500" ${dis}>${esc(D.f.obs)}</textarea>`)}
+ </div></section>
+ <div class="row" style="justify-content:flex-end"><button class="btn" data-act="nav" data-v="${role()==='benef'?'extrato':'pedidos'}">Cancelar</button><button class="btn p" id="enviar" data-act="enviar" disabled>Enviar solicitação</button></div></div>
+ <aside class="card" id="sidep" style="position:sticky;top:84px"></aside></div>`;
+}
+function badge(k){if(!D||!(k in D.ia))return '';return String(D.f[k])===String(D.ia[k])?'<span class="ia f">Preenchido pela IA</span>':'<span class="ia a">Alterado por você</span>'}
+function updSide(){
+ const el=$('#sidep');if(!el||!D)return;
+ const b=B(D.benefId),val=parseFloat(D.f.valor),ok=D.doc&&!D.lendo&&D.f.tipo;
+ const v=D.f.data?validar(b,D.f.data,val):null,ex=v?.ex||yA(hojeK()),c=conta(b,ex),kp=pagK();
+ let h=`<h2>Sua Conta Anual ${ex}</h2><div class="dl" style="margin-bottom:14px"><div><span>Saldo anual disponível</span><b>${brl(v?.saldo??c.saldo)}</b></div><div><span>Disponível p/ pagamento em ${kLab(kp)}</span><b>${brl(dispPag(b,ex,kp))}</b></div></div>`;
+ if(v?.err)h+=`<div class="alert bad">${esc(v.err)}</div>`;
+ else if(v&&val>0){const s=simular(b,ex,val),now=sum(s.filter(x=>x.k===kp),x=>x.v),fut=r2(val-now);
+  h+=`<div class="alert info" style="display:block"><b>Se deferido integralmente</b><p class="sm" style="margin-top:4px">${brl(now)} no pagamento de ${kLab(kp)}${fut>0.004?` e ${brl(fut)} programados automaticamente:`:'.'}</p>${fut>0.004?`<div class="chips" style="margin-top:8px">${fmtSched(s)}</div>`:''}<p class="sm" style="margin-top:8px">Saldo anual após este pedido: <b>${brl(r2(v.saldo-val))}</b></p></div>`}
+ else h+=`<p class="sm mut">${D.doc?'Informe data e valor para ver o impacto na sua conta.':'Envie o documento para começar.'}</p>`;
+ el.innerHTML=h;const bt=$('#enviar');if(bt)bt.disabled=!(ok&&v&&!v.err&&val>0);
+ for(const k of Object.keys(D.f)){const e=$('#bd-'+k);if(e)e.innerHTML=badge(k)}
+}
+function lerDoc(doc){
+ D.doc=doc;D.lendo=true;render();
+ setTimeout(()=>{if(!D||D.doc!==doc)return;const ia=doc.sample?{pac:'Titular',tipo:'Consulta',data:addDays(S.hoje,-6),valor:'450.00',prest:'Hospital São Lucas Serviços Médicos Ltda.',cnpj:'12.345.678/0001-90'}:{pac:'Titular',tipo:'Consulta',data:addDays(S.hoje,-3),valor:'380.00',prest:'Clínica Vida Plena Ltda.',cnpj:'98.765.432/0001-10'};
+  D.ia=ia;Object.assign(D.f,ia);D.lendo=false;render()},1300);
+}
+function vMeus(){const ps=S.pedidos.filter(p=>p.benefId===S.user).sort((a,z)=>z.env.localeCompare(a.env)||z.n-a.n);
+ const r=ps.filter(p=>p.status==='retificacao');
+ return `<div class="hd"><div><h1>Meus pedidos</h1><p class="mut">Pedidos aguardando análise podem ser cancelados. Pedidos devolvidos para retificação podem ser corrigidos.</p></div><button class="btn p" data-act="nav" data-v="novo">Novo pedido</button></div>
+ ${r.length?`<div class="alert warn" style="margin-bottom:14px">${r.length} pedido(s) aguardando sua retificação.</div>`:''}<section class="card">${tabelaPedidos(ps,['env','comp','tipo','ex','sol','def','st','pg','or','ac'])}</section>`}
+function vPedidos(){
+ const f=S.f,base=S.pedidos.filter(p=>p.status!=='cancelado'||f.st==='cancelado');
+ const cnt=s=>S.pedidos.filter(p=>p.status===s).length;
+ const ps=base.filter(p=>(!f.q||B(p.benefId).nome.toLowerCase().includes(f.q.toLowerCase()))&&(!f.st||p.status===f.st)&&(!f.or||(f.or==='Solicitação'?p.origem==='Solicitação':p.origem===f.or))&&(!f.ex||p.ex===+f.ex))
+  .sort((a,z)=>(['aguardando','divergencia'].includes(z.status)-['aguardando','divergencia'].includes(a.status))||z.env.localeCompare(a.env)||z.n-a.n);
+ const K=[['','Total',S.pedidos.length,'gray'],['aguardando','Aguardando análise',cnt('aguardando'),'warn'],['divergencia','Divergências de importação',cnt('divergencia'),'bad'],['retificacao','Em retificação',cnt('retificacao'),'info'],['deferido','Deferidos',cnt('deferido')+cnt('parcial'),'ok'],['indeferido','Indeferidos',cnt('indeferido'),'bad']];
+ return `<div class="hd"><div><h1>Analisar pedidos de reembolso</h1><p class="mut">Pedidos dos beneficiários e lançamentos importados, numa visão única.</p></div>${role()==='master'?`<div class="row"><button class="btn" data-act="nav" data-v="imp">Importar planilhas</button><button class="btn p" data-act="nav" data-v="novo">Registrar pedido</button></div>`:''}</div>
+ <div class="kpis" style="margin-bottom:14px">${K.map(([s,l,n,c])=>`<button class="kpi" style="text-align:left;cursor:pointer;font:inherit;color:inherit;${f.st===s?'outline:2px solid var(--pri)':''}" data-act="fst" data-v="${s}"><span>${l}</span><b style="color:var(--${c==='gray'?'ink':c})">${n}</b></button>`).join('')}</div>
+ <section class="card"><div class="fields" style="margin-bottom:12px"><div class="field"><label for="fq">Beneficiário</label><input id="fq" data-flt="q" placeholder="Digite o nome" value="${esc(f.q)}"></div>
+ <div class="field"><label for="fs">Status</label><select id="fs" data-flt="st"><option value="">Todos</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${f.st===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+ <div class="field"><label for="fo">Origem</label><select id="fo" data-flt="or"><option value="">Todas</option>${['Solicitação',...ORIG].map(o=>`<option ${f.or===o?'selected':''}>${o}</option>`).join('')}</select></div>
+ <div class="field"><label for="fe">Exercício</label><select id="fe" data-flt="ex"><option value="">Todos</option>${anos().map(a=>`<option ${+f.ex===a?'selected':''}>${a}</option>`).join('')}</select></div></div>
+ <p class="sm mut" style="margin-bottom:6px">${ps.length} registro(s)</p>${tabelaPedidos(ps,['ben','tipo','comp','env','sol','def','or','st','ac'])}</section>`;
+}
+function vAnalise(){
+ const p=P(S.sel);if(!p)return `<div class="empty">Pedido não encontrado.</div>`;
+ const b=B(p.benefId),c=conta(b,p.ex),kp=pagK(),pode=['aguardando','divergencia'].includes(p.status);
+ const sug=p.status==='divergencia'?Math.min(p.valor,Math.max(0,c.saldo)):p.valor;
+ return `<div class="hd"><div><button class="btn sm" data-act="nav" data-v="pedidos">← Voltar para a lista</button><h1 style="margin-top:10px">Análise da solicitação ${p.id}</h1><p class="mut">${esc(b.nome)} · ${stTag(p)} ${origTag(p)}</p></div></div>
+ <div class="g2"><div class="stackv">
+ <section class="card"><h2>Dados da solicitação</h2><div class="dl">
+ ${[['Beneficiário',b.nome],['Tipo de perfil',b.perfil],['CPF',b.cpf],['Data de inscrição',dBR(b.insc)],['Tipo de auxílio',p.tipo],['Paciente',p.pac==='Titular'?b.nome+' (titular)':p.pac],['Data da despesa',dBR(p.data)],['Competência',kLab(p.comp)],['Conta Anual',p.ex],['Enviado em',dBR(p.env)],['Valor solicitado',brl(p.valor)],['Prestador',p.prest||'—']].map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>
+ ${p.obs?`<p class="sm" style="margin-top:12px"><span class="mut">Observação do beneficiário:</span> ${esc(p.obs)}</p>`:''}
+ ${p.alt?.length?`<div class="alert warn" style="margin-top:12px">Campos alterados pelo requerente após a leitura da IA: ${p.alt.map(esc).join(', ')}. Confira com o documento.</div>`:''}</section>
+ <section class="card"><h2>${p.origem==='Solicitação'?'Documento enviado':'Origem do lançamento'}</h2>${p.origem==='Solicitação'?nota(p):`<div class="alert info">Lançamento importado da planilha <b>${esc(p.origem)}</b>, competência ${kLab(p.comp)}. Chave de deduplicação: ${esc(p.chave)}</div>`}</section>
+ ${b.deps.length?`<section class="card"><h2>Dependentes cadastrados</h2><table><thead><tr><th>Nome</th><th>Parentesco</th><th>Nascimento</th><th>Situação</th></tr></thead><tbody>${b.deps.map(d=>`<tr><td>${esc(d.nome)}</td><td>${esc(d.par)}</td><td>${dBR(d.nasc)}</td><td>${tag('Ativo','ok')}</td></tr>`).join('')}</tbody></table></section>`:''}
+ <section class="card"><h2>Histórico</h2><div class="tl">${p.hist.map(h=>`<div><span class="mut">${dBR(h.dt)}</span><span>${esc(h.t)} <span class="mut sm">· ${esc(h.user)}</span></span></div>`).join('')}</div></section></div>
+ <div class="stackv" style="position:sticky;top:84px">
+ <section class="card"><h2>Situação da Conta Anual ${p.ex}</h2><div class="dl">
+ ${[['Limite anual',c.lim],['Comprometido',c.comp],['Reservado em análise',c.res],['Saldo anual disponível',c.saldo],[`Disponível p/ pagar em ${kLab(kp)}`,dispPag(b,p.ex,kp)],['Pendente de reembolso',c.pend+c.emPag]].map(([l,v])=>`<div><span>${l}</span><b>${brl(v)}</b></div>`).join('')}</div>
+ <p class="sm mut" style="margin-top:10px">${p.status==='aguardando'?`Este pedido já está reservado (${brl(p.valor)}) no saldo acima.`:p.status==='divergencia'?'Lançamento importado acima do saldo: o valor deferido não pode passar do saldo disponível.':''}</p>
+ <button class="btn sm" style="margin-top:10px" data-act="verconta" data-id="${b.id}">Abrir extrato da conta</button></section>
+ ${pode?`<section class="card"><h2>Resultado da análise</h2><div class="stackv" style="gap:12px">
+ <div class="radio" role="radiogroup"><label><input type="radio" name="res" value="deferido" checked> Deferir ${p.status==='divergencia'?'até o saldo':'(100%)'}</label><label><input type="radio" name="res" value="parcial"> Deferir valor específico</label><label><input type="radio" name="res" value="indeferido"> Indeferir (0%)</label>${p.origem==='Solicitação'?`<label><input type="radio" name="res" value="retificacao"> Enviar para retificação</label>`:''}</div>
+ <div class="field"><label for="a-val">Valor a ser deferido (R$)</label><input id="a-val" type="number" step="0.01" min="0" value="${sug.toFixed(2)}" ${p.status==='divergencia'?'':'disabled'}></div>
+ <div class="field"><label for="a-obs">Observação da análise</label><textarea id="a-obs" maxlength="500" placeholder="Obrigatória para retificação"></textarea></div>
+ <div id="imp"></div><div id="aerr"></div>
+ <div class="row" style="justify-content:flex-end"><button class="btn" data-act="nav" data-v="pedidos">Voltar</button><button class="btn p" data-act="confirmar" data-id="${p.id}">Confirmar análise</button></div></div></section>`
+ :`<section class="card"><h2>Decisão</h2><p>${stTag(p)} ${COMP.includes(p.status)?`<b class="n" style="margin-left:6px">${brl(p.deferido)}</b>`:''}</p>${p.decObs?`<p class="sm" style="margin-top:8px">${esc(p.decObs)}</p>`:''}${COMP.includes(p.status)&&projecao(b,p.ex)[p.id]?`<p class="sm mut" style="margin-top:10px">Programação:</p><div class="chips" style="margin-top:6px">${fmtSched(projecao(b,p.ex)[p.id])}</div>`:''}</section>`}
+ </div></div>`;
+}
+function updImpacto(){
+ const p=P(S.sel),el=$('#imp');if(!p||!el)return;
+ const r=document.querySelector('[name=res]:checked')?.value,inp=$('#a-val');
+ if(r==='deferido'&&p.status!=='divergencia')inp.value=p.valor.toFixed(2);inp.disabled=!(r==='parcial'||(r==='deferido'&&p.status==='divergencia'));
+ if(r==='indeferido'||r==='retificacao'){el.innerHTML=`<div class="alert info">${r==='indeferido'?`A reserva de ${brl(p.valor)} volta integralmente ao saldo anual.`:'O pedido volta ao beneficiário. A reserva continua até a correção.'}</div>`;return}
+ const v=parseFloat(inp.value),b=B(p.benefId),kp=pagK();if(!(v>0)){el.innerHTML='';return}
+ const s=simular(b,p.ex,v),now=sum(s.filter(x=>x.k===kp),x=>x.v),fut=r2(v-now),lib=p.status==='divergencia'?0:r2(p.valor-v);
+ el.innerHTML=`<div class="alert info" style="display:block"><b>Impacto do deferimento</b><p class="sm" style="margin-top:4px">${brl(now)} no pagamento de ${kLab(kp)}${fut>0.004?` · ${brl(fut)} programados`:''}${lib>0.004?` · ${brl(lib)} devolvidos ao saldo`:''}.</p>${fut>0.004?`<div class="chips" style="margin-top:8px">${fmtSched(s)}</div>`:''}</div>`;
+}
+function vContas(){
+ const ex=anos().includes(+S.ex)?+S.ex:anos().at(-1);
+ return `<div class="hd"><div><h1>Contas anuais ${ex}</h1><p class="mut">Limite, uso e saldo de cada beneficiário. Valores de limite mensal ilustrativos: ${Object.values(ENQ).map(e=>`${e.n} ${brl(e.v)}`).join(' · ')}.</p></div><label class="sm mut" style="display:flex;gap:6px;align-items:center">Exercício <select data-act="setex" style="width:auto">${anos().map(a=>`<option ${a===ex?'selected':''}>${a}</option>`).join('')}</select></label></div>
+ <section class="card"><div class="scroll"><table class="stack"><thead><tr><th>Beneficiário</th><th>Enquadramento atual</th><th class="n">Limite anual</th><th class="n">Comprometido</th><th class="n">Reservado</th><th class="n">Saldo</th><th class="n">Pago</th><th class="n">Pendente</th><th></th></tr></thead><tbody>
+ ${S.benefs.map(b=>{const c=conta(b,ex);return `<tr><td><b>${esc(b.nome)}</b><div class="sm mut">${esc(b.perfil)} · ${esc(b.cpf)}</div></td><td>${esc(ENQ[enqAt(b,Math.min(hojeK(),ym(ex,12)))].n)}${b.enq.length>1?` <span class="sm mut">(${b.enq.length} faixas no ano)</span>`:''}</td><td class="n">${brl(c.lim)}</td><td class="n">${brl(c.comp)}</td><td class="n">${brl(c.res)}</td><td class="n" style="${c.saldo<0?'color:var(--bad)':''}"><b>${brl(c.saldo)}</b></td><td class="n">${brl(c.pago)}</td><td class="n">${brl(c.pend+c.emPag)}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-act="verconta" data-id="${b.id}">Extrato</button>${role()==='master'?`<button class="btn sm" data-act="enq" data-id="${b.id}">Enquadramento</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div></section>`;
+}
+function vProc(){
+ const opts=[];for(let k=ym(INICIO,1);k<=Math.max(hojeK()+1,...Object.keys(S.procs).map(Number));k++)opts.push(k);
+ const k=opts.includes(+S.pk)?+S.pk:pagK(),pr=S.procs[k]||{status:'aberto',hist:[],rel:[]},it=lote(k),val=it.filter(x=>x.status!=='nao_efetivado');
+ const stt={aberto:['Aberto','ok'],encerrado:['Encerrado','warn'],pago:['Pago','info']}[pr.status];
+ const st1=pr.status==='aberto'?'cur':'done',st2=pr.status==='aberto'?'':pr.rel.length?'done':'cur',st3=pr.status==='pago'?'done':pr.status==='encerrado'?'cur':'';
+ const abertoAntes=opts.filter(x=>x<k&&(S.procs[x]?.status||'aberto')==='aberto'&&lote(x).length);
+ return `<div class="hd"><div><h1>Processamento mensal</h1><p class="mut">Feche o mês, emita o relatório para a área financeira e registre o pagamento.</p></div><label class="sm mut" style="display:flex;gap:6px;align-items:center">Competência de pagamento <select data-act="setpk" style="width:auto">${opts.map(o=>`<option value="${o}" ${o===k?'selected':''}>${kLab(o)} · ${({aberto:'aberto',encerrado:'encerrado',pago:'pago'})[S.procs[o]?.status||'aberto']}</option>`).join('')}</select></label></div>
+ ${abertoAntes.length?`<div class="alert warn" style="margin-bottom:14px">Há competência anterior ainda aberta com lançamentos (${abertoAntes.map(kLab).join(', ')}). Encerre-a primeiro para não sobrepor pagamentos.</div>`:''}
+ <div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>Status de ${kLab(k)}</span><b>${tag(stt[0],stt[1])}</b></div><div class="kpi"><span>Lançamentos</span><b>${val.length}</b></div><div class="kpi hl"><span>Valor total a pagar</span><b>${brl(sum(val,x=>x.valor))}</b></div><div class="kpi"><span>Beneficiários</span><b>${new Set(val.map(x=>x.benefId)).size}</b></div></div>
+ <div class="steps" style="margin-bottom:16px">
+ <div class="step ${st1}"><h3><span class="num">1</span>Encerramento das análises</h3>${pr.status==='aberto'?`<p class="sm mut">Enquanto aberto, deferimentos e importações entram neste pagamento. Depois de encerrado, vão para ${kLab(k+1)}.</p><button class="btn p" data-act="encerrar" data-v="${k}" ${abertoAntes.length?'disabled':''}>Encerrar processamento mensal</button>`:`<p class="sm">Encerrado em ${dBR(pr.enc?.dt)} por ${esc(pr.enc?.user)}.</p>${pr.status==='encerrado'?`<button class="btn" data-act="reabrir" data-v="${k}">Reabrir processamento</button>`:'<p class="sm mut">Pagamento registrado: reabertura bloqueada.</p>'}`}</div>
+ <div class="step ${st2}"><h3><span class="num">2</span>Relatório de pagamento</h3><p class="sm mut">Sintético (por beneficiário) e analítico (por solicitação e parcela).</p><div class="row"><button class="btn" data-act="rel" data-v="${k}" data-t="Sintético" ${pr.status==='aberto'?'disabled':''}>Sintético</button><button class="btn" data-act="rel" data-v="${k}" data-t="Analítico" ${pr.status==='aberto'?'disabled':''}>Analítico</button></div>${pr.rel.length?`<p class="sm mut">Última emissão: ${dBR(pr.rel.at(-1).dt)} · ${esc(pr.rel.at(-1).user)}</p>`:''}</div>
+ <div class="step ${st3}"><h3><span class="num">3</span>Confirmação do pagamento</h3>${pr.status==='pago'?`<p class="sm">Pago em ${dBR(pr.pag.dt)} · registrado por ${esc(pr.pag.user)}.</p>`:`<div class="field"><label for="pdt">Data efetiva do pagamento</label><input type="date" id="pdt" value="${S.hoje}" ${pr.status!=='encerrado'?'disabled':''}></div><button class="btn p" data-act="pagar" data-v="${k}" ${pr.status!=='encerrado'?'disabled':''}>Registrar pagamento</button>`}</div></div>
+ <div class="g2"><section class="card"><h2>Lançamentos de ${kLab(k)}</h2>${it.length?`<div class="scroll"><table class="stack"><thead><tr><th>Beneficiário</th><th>Solicitação</th><th>Origem</th><th>Competência</th><th class="n">Valor</th><th>Situação</th><th></th></tr></thead><tbody>${it.map(x=>{const p=P(x.pedidoId);return `<tr><td>${esc(B(x.benefId).nome)}</td><td>${p.id} · ${esc(p.tipo)}${p.comp<k&&pagsP(p,['pago']).length?'':''}</td><td>${p.origem==='Solicitação'?'Solicitação':tag(p.origem,'imp')}</td><td>${kLab(p.comp)}${p.ex<yA(k)?` <span class="sm mut">(conta ${p.ex})</span>`:''}</td><td class="n">${brl(x.valor)}</td><td>${{previsto:tag('Previsto','gray'),incluido:tag('Incluído','teal'),pago:tag('Pago','ok'),nao_efetivado:tag('Não efetivado','bad')}[x.status]}</td><td>${x.status==='incluido'?`<button class="btn sm d" data-act="naoef" data-id="${x.id}">Não efetivado</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Nenhum valor apto ao pagamento nesta competência.</div>`}
+ <p class="sm mut" style="margin-top:10px">Inclui parcelas programadas de solicitações anteriores, por ordem de competência. Valores não efetivados voltam para o próximo pagamento.</p></section>
+ <section class="card"><h2>Histórico do processamento</h2>${pr.hist.length?`<div class="tl">${[...pr.hist].reverse().map(h=>`<div><span class="mut">${dBR(h.dt)}</span><span><b>${esc(h.a)}</b> · ${esc(h.d)} <span class="mut sm">· ${esc(h.user)}</span></span></div>`).join('')}</div>`:`<div class="empty">Sem movimentações.</div>`}</section></div>`;
+}
+function vImp(){
+ const ks=[];for(let k=ym(INICIO,1);k<=hojeK();k++)ks.push(k);
+ const ik=ks.includes(+S.ik)?+S.ik:Math.max(ym(INICIO,1),hojeK()-1),pr=S.procs[hojeK()]?.status||'aberto';
+ return `<div class="hd"><div><h1>Importação de planilhas</h1><p class="mut">IAMSPE, AMAFRESP e APESP consomem o saldo da Conta Anual como qualquer pedido.</p></div></div>
+ <div class="alert ${pr==='aberto'?'ok':'warn'}" style="margin-bottom:14px">Processamento de ${kLab(hojeK())} ${pr==='aberto'?'aberto: os valores importados agora entram neste pagamento.':`encerrado: os valores importados agora vão para o pagamento de ${kLab(pagK())}. A competência de origem é mantida.`}</div>
+ <div class="g2"><section class="card"><h2>Nova importação</h2><div class="fields"><div class="field"><label for="io">Origem</label><select id="io">${ORIG.map(o=>`<option ${S.io===o?'selected':''}>${o}</option>`).join('')}</select></div>
+ <div class="field"><label for="ik">Competência da planilha</label><select id="ik">${ks.map(k=>`<option value="${k}" ${k===ik?'selected':''}>${kLab(k)}</option>`).join('')}</select></div></div>
+ <div class="row" style="margin-top:14px"><button class="btn p" data-act="impex">Importar planilha de exemplo</button></div>
+ <div class="field" style="margin-top:18px"><label for="icsv">Ou cole linhas no formato cpf;valor;id_da_linha</label><textarea id="icsv" placeholder="123.456.789-09;350,00;L-901"></textarea></div><div class="row" style="margin-top:10px"><button class="btn" data-act="impcsv">Processar linhas coladas</button></div>
+ <div id="ires" style="margin-top:14px"></div></section>
+ <section class="card"><h2>Regras aplicadas</h2><ul class="sm" style="margin:0;padding-left:18px;display:grid;gap:6px"><li>Cada linha tem uma chave única (origem + CPF + competência + id da linha). Ao reimportar, a linha é ignorada como duplicada.</li><li>Valor dentro do saldo: comprometido na Conta Anual na hora.</li><li>Valor acima do saldo: vira <b>divergência</b> e vai para análise manual.</li><li>A competência de origem nunca muda. Só o mês de pagamento depende do processamento estar aberto ou encerrado.</li></ul></section></div>
+ <section class="card" style="margin-top:16px"><h2>Histórico de importações</h2>${S.imps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Origem</th><th>Competência</th><th class="n">Importados</th><th class="n">Duplicados</th><th class="n">Divergências</th><th class="n">Não identificados</th><th>Pagamento</th><th>Usuário</th></tr></thead><tbody>${S.imps.map(i=>`<tr><td>${dBR(i.dt)}</td><td>${tag(i.o,'imp')}</td><td>${kLab(i.k)}</td><td class="n">${i.ok}</td><td class="n">${i.dup}</td><td class="n">${i.div}</td><td class="n">${i.nf}</td><td>${esc(i.dest)}</td><td>${esc(i.user)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhuma importação.</div>'}</section>`;
+}
+function vAudit(){return `<div class="hd"><div><h1>Auditoria</h1><p class="mut">Registro de quem fez o quê e quando, em todas as movimentações.</p></div></div><section class="card"><div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Usuário</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>${S.log.map(l=>`<tr><td>${dBR(l.dt)}</td><td>${esc(l.user)}</td><td><b>${esc(l.a)}</b></td><td>${esc(l.d)}</td></tr>`).join('')}</tbody></table></div></section>`}
+
+/* ---------- cenários do documento ---------- */
+const T={id:'t1',nome:'Beneficiário Teste',cpf:'999.999.999-99',perfil:'Servidor(a)',insc:'2020-01-01',deps:[],enq:[{desde:ym(2027,1),t:'base'}]};
+function novoCen(h){S=blank(h);S.benefs=[JSON.parse(JSON.stringify(T))];S.user='master'}
+const req=(d,v)=>{S.user='t1';const r=criar({benefId:'t1',data:d,valor:v,tipo:'Tratamentos',prest:'Prestador de teste'});S.user='master';return r};
+const lt=k=>sum(lote(k).filter(x=>x.benefId==='t1'&&x.status!=='nao_efetivado'),x=>x.valor);
+const fut=ex=>sum(Object.values(projecao(B('t1'),ex)).flat().filter(x=>x.k>pagK()),x=>x.v);
+const ct=ex=>conta(B('t1'),ex);
+const CENS=[
+ {t:'Exemplo 1 (item xvi)',d:'Sem uso de janeiro a junho, pedido de R$ 7.000 em julho.',h:'2027-07-10',run(){const p=req('2027-07-05',7000).p;decidir(p,'deferido',7000);return [['Pago no pagamento de julho',7000,lt(ym(2027,7))],['Programado para meses seguintes',0,fut(2027)]]}},
+ {t:'Exemplo 2 (item xvi)',d:'Sem uso de janeiro a junho, pedido de R$ 9.000 em julho.',h:'2027-07-10',run(){const p=req('2027-07-05',9000).p;decidir(p,'deferido',9000);return [['Pago no pagamento de julho',7000,lt(ym(2027,7))],['Programado para meses seguintes',2000,fut(2027)]]}},
+ {t:'Exemplo 3 (item xvi)',d:'Sem uso de janeiro a junho, pedido de R$ 20.000 em julho.',h:'2027-07-10',run(){const v=validar(B('t1'),'2027-07-05',20000);return [['Pedido bloqueado','Sim',v.err?'Sim':'Não'],['Valor máximo informado ao usuário',5000,v.saldo,'O documento diz R$ 5.000, mas sem uso no ano o saldo é o limite cheio (R$ 12.000). Revisar o exemplo.']]}},
+ {t:'Utilização antecipada (item xvii)',d:'Pedido de R$ 12.000 em janeiro.',h:'2027-01-15',run(){const p=req('2027-01-10',12000).p;decidir(p,'deferido',12000);const s=projecao(B('t1'),2027)[p.id]||[];return [['Comprometido na conta',12000,ct(2027).comp],['Saldo anual disponível',0,ct(2027).saldo],['Pago em janeiro',1000,lt(ym(2027,1))],['Pendente de reembolso',11000,r2(ct(2027).pend-lt(ym(2027,1)))],['Parcelas futuras de R$ 1.000','11',String(s.filter(x=>x.k>ym(2027,1)&&x.v===1000).length)],['Novo pedido de R$ 100 bloqueado','Sim',validar(B('t1'),'2027-01-12',100).err?'Sim':'Não']]}},
+ {t:'Utilização parcial (item xviii)',d:'Recebe R$ 400 em janeiro e consulta a disponibilidade em fevereiro.',h:'2027-01-15',run(){const p=req('2027-01-10',400).p;decidir(p,'deferido',400);encerrar(ym(2027,1));pagar(ym(2027,1),'2027-01-30');S.hoje='2027-02-10';return [['Disponível para pagamento em fevereiro',1600,dispPag(B('t1'),2027,ym(2027,2))]]}},
+ {t:'Virada do exercício (itens xi, xii e xxi)',d:'Usa R$ 7.000 até novembro, pede R$ 2.000 em dezembro, recebe em janeiro/2028 e pede R$ 1.500 de despesa de dez/2027 em fevereiro/2028.',h:'2027-06-15',run(){
+  decidir(req('2027-06-10',7000).p,'deferido',7000);for(let k=ym(2027,6);k<=ym(2027,11);k++){encerrar(k);pagar(k,kDate(k))}
+  S.hoje='2027-12-05';decidir(req('2027-12-02',2000).p,'deferido',2000);const s1=ct(2027).saldo;
+  S.hoje='2028-01-10';encerrar(ym(2027,12));pagar(ym(2027,12),'2027-12-28');
+  const dez=sum(S.pags.filter(x=>x.comp===ym(2027,12)),x=>x.valor);
+  encerrar(ym(2028,1));pagar(ym(2028,1),'2028-01-30');const jan=sum(S.pags.filter(x=>x.comp===ym(2028,1)&&x.ex===2027),x=>x.valor);
+  S.hoje='2028-02-10';const r=req('2027-12-20',1500);decidir(r.p,'deferido',1500);
+  const tarde=(S.hoje='2028-03-05',validar(B('t1'),'2027-12-10',100).err?'Sim':'Não');S.hoje='2028-02-10';
+  return [['Saldo 2027 após o pedido de dezembro',3000,s1],['Pago em dez/2027 (disponível no mês)',2000,dez,'Se houver disponibilidade, o motor paga em dezembro. Para pagar só em janeiro (como no item xxi), basta encerrar dezembro antes do deferimento.'],['Pagamento em jan/2028 vinculado à conta 2027',0,jan],['Pedido de fev/2028 vinculado à conta','2027',String(r.p.ex)],['Saldo 2027 após o pedido de R$ 1.500',1500,ct(2027).saldo],['Conta 2028 intacta (saldo)',12000,ct(2028).saldo],['Pedido após 60 dias bloqueado','Sim',tarde]]}},
+ {t:'Importação após encerramento',d:'Planilha AMAFRESP de set/2027 importada em out/2027 com o processamento de outubro já encerrado.',h:'2027-10-20',run(){encerrar(ym(2027,10));const r=importar('AMAFRESP',ym(2027,9),rowsFor('AMAFRESP'));const p=S.pedidos.find(x=>x.origem==='AMAFRESP');return [['Competência do lançamento','Set/2027',kLab(p.comp)],['Saldo anual debitado',11200,ct(2027).saldo],['Incluído no pagamento de outubro','Não',lt(ym(2027,10))>0?'Sim':'Não'],['Incluído no pagamento de novembro','Sim',lt(ym(2027,11))>0?'Sim':'Não'],['Reimportar a mesma planilha gera duplicidade','Não',importar('AMAFRESP',ym(2027,9),rowsFor('AMAFRESP')).ok>0?'Sim':'Não']]}}
+];
+function rodar(i){const c=CENS[i];novoCen(c.h);const rows=c.run().map(([l,e,o,n])=>({l,e,o,n,ok:typeof e==='number'?Math.abs(e-o)<0.01:e===o}));S.sel='t1';S.ex=+S.hoje.slice(0,4)>2027&&i===5?2027:null;CEN={i,rows};S.view='sim'}
+function vSim(){
+ return `<div class="hd"><div><h1>Cenários do documento de visão</h1><p class="mut">Cada cenário recria a conta de um beneficiário de teste (limite mensal de R$ 1.000) e roda os exemplos do documento no motor do protótipo. Rodar um cenário substitui os dados atuais. Use "Restaurar exemplo" para voltar.</p></div></div>
+ ${CEN?`<section class="card" style="margin-bottom:16px;border-color:var(--pri)"><div class="hd" style="margin-bottom:10px"><h2>${esc(CENS[CEN.i].t)}</h2><div class="row"><span class="sm mut">Data simulada: ${dBR(S.hoje)}</span><button class="btn p" data-act="verconta" data-id="t1">Ver extrato do cenário</button></div></div>
+ <div class="scroll"><table class="chk"><thead><tr><th></th><th>Verificação</th><th class="n">Documento</th><th class="n">Motor</th></tr></thead><tbody>${CEN.rows.map(r=>`<tr><td class="${r.ok?'y':'x'}">${r.ok?'✓':'✗'}</td><td>${esc(r.l)}${r.n?`<div class="sm" style="color:var(--${r.ok?'mut':'bad'})">${esc(r.n)}</div>`:''}</td><td class="n">${typeof r.e==='number'?brl(r.e):esc(r.e)}</td><td class="n"><b>${typeof r.o==='number'?brl(r.o):esc(r.o)}</b></td></tr>`).join('')}</tbody></table></div></section>`:''}
+ <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">${CENS.map((c,i)=>`<div class="card" style="display:grid;gap:10px;align-content:space-between"><div><h3>${esc(c.t)}</h3><p class="sm mut" style="margin-top:6px">${esc(c.d)}</p></div><button class="btn ${CEN?.i===i?'p':''}" data-act="cen" data-v="${i}">Rodar cenário</button></div>`).join('')}</div>`;
+}
+
+/* ---------- modais ---------- */
+function detalhe(id){
+ const p=P(id),b=B(p.benefId),s=projecao(b,p.ex)[p.id];
+ modal(`<div class="mh"><div><h2>${esc(p.tipo)} · ${p.id}</h2><p class="mut sm">${stTag(p)} ${origTag(p)}</p></div><button class="btn sm" data-act="mclose">Fechar</button></div>
+ <div class="dl">${[['Data da despesa',dBR(p.data)],['Competência',kLab(p.comp)],['Conta Anual',p.ex],['Enviado em',dBR(p.env)],['Solicitado',brl(p.valor)],['Deferido',COMP.includes(p.status)?brl(p.deferido):'—'],['Pago',brl(pagsP(p,['pago']))],['Paciente',p.pac==='Titular'?'Titular':p.pac]].map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>
+ ${p.status==='retificacao'?`<div class="alert warn" style="display:block"><b>Retificação solicitada:</b> ${esc(p.motivo)}<div class="fields" style="margin-top:12px"><div class="field"><label for="rt-d">Data da despesa</label><input type="date" id="rt-d" value="${p.data}" max="${S.hoje}"></div><div class="field"><label for="rt-v">Valor (R$)</label><input type="number" step="0.01" id="rt-v" value="${p.valor.toFixed(2)}"></div></div><div id="rt-e" style="margin-top:8px"></div><button class="btn p" style="margin-top:10px" data-act="retif" data-id="${p.id}">Reenviar para análise</button></div>`:''}
+ ${s?`<div><h3>Programação de pagamento</h3><div class="chips" style="margin-top:8px">${fmtSched(s)}</div></div>`:''}
+ <div><h3>Histórico</h3><div class="tl" style="margin-top:8px">${p.hist.map(h=>`<div><span class="mut">${dBR(h.dt)}</span><span>${esc(h.t)}</span></div>`).join('')}</div></div>
+ ${p.status==='aguardando'&&role()==='benef'?`<div class="row" style="justify-content:flex-end"><button class="btn d" data-act="cancelar" data-id="${p.id}">Cancelar pedido</button></div>`:''}`);
+}
+function relatorio(k,t){
+ const it=lote(k).filter(x=>x.status!=='nao_efetivado');emitir(k,t);let head,rows;
+ if(t==='Sintético'){const g={};for(const x of it){(g[x.benefId]??={n:0,v:0});g[x.benefId].n++;g[x.benefId].v=r2(g[x.benefId].v+x.valor)}
+  head=['Beneficiário','CPF','Lançamentos','Valor'];rows=Object.entries(g).map(([i,v])=>[B(i).nome,B(i).cpf,v.n,v.v])}
+ else{head=['Beneficiário','CPF','Solicitação','Origem','Competência','Conta','Valor'];rows=it.map(x=>{const p=P(x.pedidoId);return [B(x.benefId).nome,B(x.benefId).cpf,p.id,p.origem,kLab(p.comp),p.ex,x.valor]})}
+ const tsv=[head,...rows].map(r=>r.map(c=>typeof c==='number'&&!Number.isInteger(c)||head[r.indexOf?.(c)]==='Valor'?String(c).replace('.',','):c).join('\t')).join('\n');
+ window._tsv=tsv;
+ modal(`<div class="mh"><div><h2>Relatório ${t.toLowerCase()} · pagamento ${kLab(k)}</h2><p class="sm mut">Emitido em ${dBR(S.hoje)} por ${esc(who())} · total ${brl(sum(it,x=>x.valor))}</p></div><button class="btn sm" data-act="mclose">Fechar</button></div>
+ <div class="scroll"><table><thead><tr>${head.map(h=>`<th class="${h==='Valor'||h==='Lançamentos'?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${head[i]==='Valor'||head[i]==='Lançamentos'?'n':''}">${head[i]==='Valor'?brl(c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="row" style="justify-content:space-between"><span class="sm mut">No sistema final: exportação em PDF e Excel. No protótipo: copie e cole no Excel.</span><button class="btn p" data-act="copiar">Copiar para Excel</button></div>`);
+ render();
+}
+
+/* ---------- render e eventos ---------- */
+function render(){
+ $('#who').innerHTML=[...S.benefs.map(b=>`<option value="${b.id}">Beneficiário · ${esc(b.nome)}</option>`),'<option value="analista">Administrador analista</option>','<option value="master">Administrador master</option>'].join('');
+ $('#who').value=S.user;$('#hoje').value=S.hoje;
+ const navs=NAV[role()],ok=[...navs.map(n=>n[0]),...(role()==='benef'?[]:['analise','extrato'])];
+ if(!ok.includes(S.view))S.view=navs[0][0];
+ const on=S.view==='analise'?'pedidos':S.view==='extrato'&&role()!=='benef'?'contas':S.view;
+ $('#side').innerHTML=navs.map(([v,l])=>`<button data-act="nav" data-v="${v}" class="${on===v?'on':''}">${l}</button>`).join('');
+ app.innerHTML=({extrato:vExtrato,novo:vNovo,meus:vMeus,pedidos:vPedidos,analise:vAnalise,contas:vContas,proc:vProc,imp:vImp,sim:vSim,audit:vAudit})[S.view]();
+ if(S.view==='novo')updSide();if(S.view==='analise')updImpacto();
+ save();
+}
+const go=v=>{S.view=v;if(v==='novo')D=null;window.scrollTo(0,0);render()};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act]');if(!t)return;
+ const a=t.dataset.act,id=t.dataset.id,v=t.dataset.v;
+ if(a==='mclose'){if(e.target===t||t.tagName==='BUTTON')mclose();return}
+ if(t.tagName==='SELECT'||t.tagName==='TR'&&e.target.closest('button'))return;
+ ({nav:()=>go(v),
+  mes:()=>{S.pk=null;const k=hojeK()+1;S.hoje=`${yA(k)}-${pad(yM(k))}-10`;D=null;render();toast('Data simulada: '+dBR(S.hoje))},
+  reset:()=>{seed();D=null;mclose();render();toast('Dados de exemplo restaurados')},
+  det:()=>detalhe(id),
+  analisar:()=>{S.sel=id;go('analise')},
+  verconta:()=>{S.sel=id;if(S.view==='analise')S.ex=P(S.sel)?.ex;go('extrato')},
+  fst:()=>{S.f.st=v;render()},
+  sample:()=>lerDoc({name:'nota_fiscal_hospital.pdf',sample:true}),
+  rmdoc:()=>{D.doc=null;D.ia={};D.f={pac:'Titular',tipo:'',data:'',valor:'',prest:'',cnpj:'',obs:''};render()},
+  enviar:()=>{const val=parseFloat(D.f.valor),alt=Object.keys(D.ia).filter(k=>String(D.f[k])!==String(D.ia[k])).map(k=>({pac:'Paciente',tipo:'Tipo',data:'Data',valor:'Valor',prest:'Prestador',cnpj:'CNPJ'})[k]);
+   const r=criar({benefId:D.benefId,data:D.f.data,valor:val,tipo:D.f.tipo,pac:D.f.pac,prest:D.f.prest,cnpj:D.f.cnpj,obs:D.f.obs,doc:{name:D.doc.name,sample:!!D.doc.sample},alt,porAdmin:role()!=='benef'});
+   if(r.err){toast(r.err);return}toast(`Solicitação ${r.p.id} enviada · ${brl(r.p.valor)} reservado`);D=null;go(role()==='benef'?'meus':'pedidos')},
+  cancelar:()=>{cancelar(P(id));mclose();render();toast('Pedido cancelado · valor devolvido ao saldo')},
+  retif:()=>{const err=retificar(P(id),parseFloat($('#rt-v').value),$('#rt-d').value);if(err){$('#rt-e').innerHTML=`<div class="alert bad">${esc(err)}</div>`;return}mclose();render();toast('Pedido reenviado para análise')},
+  confirmar:()=>{const p=P(id),r=document.querySelector('[name=res]:checked').value,err=decidir(p,r==='parcial'?'deferido':r,parseFloat($('#a-val').value),$('#a-obs').value.trim());
+   if(err){$('#aerr').innerHTML=`<div class="alert bad">${esc(err)}</div>`;return}toast(`${p.id}: ${ST[p.status][0]}`);go('pedidos')},
+  encerrar:()=>{S.pk=+v;encerrar(+v);render();toast(`Processamento de ${kLab(+v)} encerrado`)},
+  reabrir:()=>modal(`<div class="mh"><h2>Reabrir processamento de ${kLab(+v)}</h2><button class="btn sm" data-act="mclose">Fechar</button></div><p class="sm mut">Os lançamentos incluídos voltam a ser recalculados. A reabertura fica registrada com data, usuário e justificativa.</p><div class="field"><label for="rj">Justificativa (obrigatória)</label><textarea id="rj"></textarea></div><div id="rje"></div><div class="row" style="justify-content:flex-end"><button class="btn p" data-act="reab2" data-v="${v}">Reabrir</button></div>`),
+  reab2:()=>{const j=$('#rj').value.trim();if(!j){$('#rje').innerHTML='<div class="alert bad">Informe a justificativa.</div>';return}S.pk=+v;reabrir(+v,j);mclose();render();toast('Processamento reaberto')},
+  rel:()=>relatorio(+v,t.dataset.t),
+  copiar:()=>{navigator.clipboard.writeText(window._tsv).then(()=>toast('Copiado. Cole no Excel.'),()=>toast('Não foi possível copiar neste navegador.'))},
+  pagar:()=>{const d=$('#pdt').value;if(!d){toast('Informe a data do pagamento');return}S.pk=+v;pagar(+v,d);render();toast('Pagamento registrado · extratos atualizados')},
+  naoef:()=>modal(`<div class="mh"><h2>Pagamento não efetivado</h2><button class="btn sm" data-act="mclose">Fechar</button></div><p class="sm mut">O valor sai deste pagamento e volta automaticamente para o próximo mês disponível.</p><div class="field"><label for="nm">Motivo</label><select id="nm"><option>Conta bancária inválida</option><option>Crédito devolvido pelo banco</option><option>Pendência cadastral</option></select></div><div class="row" style="justify-content:flex-end"><button class="btn p" data-act="naoef2" data-id="${id}">Confirmar</button></div>`),
+  naoef2:()=>{naoEf(id,$('#nm').value);mclose();render();toast('Marcado como não efetivado')},
+  impex:()=>{S.io=$('#io').value;S.ik=+$('#ik').value;const r=importar(S.io,S.ik,rowsFor(S.io));render();showImp(r)},
+  impcsv:()=>{S.io=$('#io').value;S.ik=+$('#ik').value;const rows=$('#icsv').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{const [cpf,val,lid]=l.split(';').map(x=>x.trim());return {cpf,valor:parseFloat(String(val||'').replace(/\./g,'').replace(',','.')),lid:lid||'C'+i}});if(!rows.length){toast('Cole ao menos uma linha');return}const r=importar(S.io,S.ik,rows);render();showImp(r)},
+  enq:()=>{const b=B(id),k0=hojeK();modal(`<div class="mh"><h2>Enquadramento · ${esc(b.nome)}</h2><button class="btn sm" data-act="mclose">Fechar</button></div><p class="sm mut">Faixa atual: ${esc(ENQ[enqAt(b,k0)].n)}. A mudança vale do mês escolhido em diante e recalcula o limite anual.</p><div class="fields"><div class="field"><label for="et">Novo enquadramento</label><select id="et">${Object.entries(ENQ).map(([k,e])=>`<option value="${k}">${e.n} · ${brl(e.v)}/mês</option>`).join('')}</select></div><div class="field"><label for="ek">A partir de</label><select id="ek">${Array.from({length:12},(_,i)=>ym(yA(k0),i+1)).map(k=>`<option value="${k}" ${k===k0?'selected':''}>${kLab(k)}</option>`).join('')}</select></div></div><div id="eprev"></div><div class="row" style="justify-content:flex-end"><button class="btn p" data-act="enq2" data-id="${id}">Aplicar</button></div>`);prevEnq(id)},
+  enq2:()=>{const b=B(id);setEnq(b,$('#et').value,+$('#ek').value);mclose();render();toast('Enquadramento atualizado · limite recalculado')},
+  cen:()=>{rodar(+v);D=null;render();window.scrollTo(0,0)}
+ })[a]?.();
+});
+function showImp(r){const e=$('#ires');if(e)e.innerHTML=`<div class="alert ${r.div||r.nf?'warn':'ok'}" style="display:block"><b>Importação concluída</b><p class="sm" style="margin-top:4px">${r.ok} importado(s) · ${r.dup} duplicado(s) ignorado(s) · ${r.div} divergência(s) para análise · ${r.nf} não identificado(s)</p></div>`}
+function prevEnq(id){const b=B(id),t=$('#et')?.value,k=+$('#ek')?.value;if(!t)return;const ex=yA(k),old=conta(b,ex);const sv=JSON.stringify(b.enq);setEnq(b,t,k);S.log.shift();const nw=conta(b,ex);b.enq=JSON.parse(sv);
+ $('#eprev').innerHTML=`<div class="alert ${nw.saldo<0?'bad':'info'}" style="display:block">Limite anual ${ex}: ${brl(old.lim)} → <b>${brl(nw.lim)}</b><br>Saldo disponível: ${brl(old.saldo)} → <b>${brl(nw.saldo)}</b>${nw.saldo<0?'<br>O saldo ficará negativo: o comprometido já supera o novo limite. Tratamento pendente de definição normativa.':''}</div>`}
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='who'){S.user=t.value;S.view=NAV[role()][0][0];D=null;CEN=null;render();return}
+ if(t.id==='hoje'){if(t.value){S.pk=null;S.hoje=t.value<'2027-01-01'?'2027-01-01':t.value;D=null;render()}return}
+ if(t.dataset.act==='setex'){S.ex=+t.value;render();return}
+ if(t.dataset.act==='setpk'){S.pk=+t.value;render();return}
+ if(t.dataset.act==='dben'){D.benefId=t.value;D.f.pac='Titular';render();return}
+ if(t.dataset.flt&&t.tagName==='SELECT'){S.f[t.dataset.flt]=t.value;render();return}
+ if(t.id==='file'&&t.files[0]){const f=t.files[0];lerDoc({name:f.name,type:f.type,url:URL.createObjectURL(f)});return}
+ if(t.name==='res')updImpacto();
+ if(t.id==='et'||t.id==='ek')prevEnq(document.querySelector('[data-act=enq2]').dataset.id);
+ if(t.dataset.f){D.f[t.dataset.f]=t.value;updSide()}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.f&&D){D.f[t.dataset.f]=t.value;updSide()}
+ if(t.id==='a-val')updImpacto();
+ if(t.dataset.flt==='q'){S.f.q=t.value;const pos=t.selectionStart;render();const n=$('#fq');n.focus();n.setSelectionRange(pos,pos)}
+});
+document.addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest('#drop');if(!d)return;e.preventDefault();const f=e.dataTransfer.files[0];if(f)lerDoc({name:f.name,type:f.type,url:URL.createObjectURL(f)})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')mclose()});
+
+if(!load())seed();
+render();
+}
+</script>
+</body>
+</html>
